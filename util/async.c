@@ -60,7 +60,7 @@ enum {
     BH_IDLE      = (1 << 4),
 };
 
-struct QEMUBH {
+struct QEMUBH {             //看样子是传数据的基本单位
     AioContext *ctx;
     const char *name;
     QEMUBHFunc *cb;
@@ -178,7 +178,7 @@ void aio_bh_call(QEMUBH *bh)
 }
 
 /* Multiple occurrences of aio_bh_poll cannot be called concurrently. */
-int aio_bh_poll(AioContext *ctx)
+int aio_bh_poll(AioContext *ctx)        //这么说这个函数就是遍历所有bh 所以关键是看aio_bh_call(bh);中cb回调  有道理
 {
     BHListSlice slice;
     BHListSlice *s;
@@ -202,7 +202,7 @@ int aio_bh_poll(AioContext *ctx)
 #pragma GCC diagnostic pop
 #endif
 
-    while ((s = QSIMPLEQ_FIRST(&ctx->bh_slice_list))) {
+    while ((s = QSIMPLEQ_FIRST(&ctx->bh_slice_list))) { //这个与下面那句QSIMPLEQ_REMOVE_HEAD能够起到遍历bh_slice_list中每个slice包含的所有的bh的作用
         QEMUBH *bh;
         unsigned flags;
 
@@ -275,7 +275,7 @@ static int64_t aio_compute_bh_timeout(BHList *head, int timeout)
 }
 
 int64_t
-aio_compute_timeout(AioContext *ctx)
+aio_compute_timeout(AioContext *ctx)            //所以这就是找最小的时间量咯
 {
     BHListSlice *s;
     int64_t deadline;
@@ -293,7 +293,7 @@ aio_compute_timeout(AioContext *ctx)
         }
     }
 
-    deadline = timerlistgroup_deadline_ns(&ctx->tlg);
+    deadline = timerlistgroup_deadline_ns(&ctx->tlg);   //timeout到这里不是-1就是10e6了
     if (deadline == 0) {
         return 0;
     } else {

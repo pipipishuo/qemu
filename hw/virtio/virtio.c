@@ -1048,7 +1048,7 @@ static void virtqueue_packed_fill_desc(VirtQueue *vq,
     vring_packed_desc_write(vq->vdev, &desc, &caches->desc, head, strict_order);
 }
 
-/* Called within rcu_read_lock().  */
+/* Called within rcu_read_lock().  */       //这里也有rcu啊  这儿的代码怎么跟linux有些像啊
 void virtqueue_fill(VirtQueue *vq, const VirtQueueElement *elem,
                     unsigned int len, unsigned int idx)
 {

@@ -157,7 +157,7 @@ typedef struct VirtioNetRssData {
 
 typedef struct VirtIONetQueue {
     VirtQueue *rx_vq;
-    VirtQueue *tx_vq;
+    VirtQueue *tx_vq;       //看样子这是个容器结构体
     QEMUTimer *tx_timer;
     QEMUBH *tx_bh;
     uint32_t tx_waiting;

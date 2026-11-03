@@ -113,7 +113,7 @@ static void qemu_net_queue_append(NetQueue *queue,
     QTAILQ_INSERT_TAIL(&queue->packets, packet, entry);
 }
 
-void qemu_net_queue_append_iov(NetQueue *queue,
+void qemu_net_queue_append_iov(NetQueue *queue,         //类似一个中转的作用
                                NetClientState *sender,
                                unsigned flags,
                                const struct iovec *iov,

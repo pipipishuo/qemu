@@ -16,7 +16,7 @@
 #define QEMU_COROUTINE_CORE_H
 
 /**
- * Coroutines are a mechanism for stack switching and can be used for
+ * Coroutines are a mechanism for stack switching and can be used for//果然是协程
  * cooperative userspace threading.  These functions provide a simple but
  * useful flavor of coroutines that is suitable for writing sequential code,
  * rather than callbacks, for operations that need to give up control while

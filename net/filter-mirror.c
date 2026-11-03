@@ -128,7 +128,7 @@ static int filter_send(MirrorState *s,
     qemu_coroutine_enter(co);
 
     while (!data.done) {
-        aio_poll(qemu_get_aio_context(), true);
+        aio_poll(qemu_get_aio_context(), true);     //从这里就是aio的事情了  看样子是把io给封装了  研究一下是如何封装的
     }
 
     return data.ret;

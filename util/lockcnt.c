@@ -119,7 +119,7 @@ void qemu_lockcnt_inc(QemuLockCnt *lockcnt)
         if (val >= QEMU_LOCKCNT_COUNT_STEP) {
             int expected = val;
             val = qatomic_cmpxchg(&lockcnt->count, val,
-                                  val + QEMU_LOCKCNT_COUNT_STEP);
+                                  val + QEMU_LOCKCNT_COUNT_STEP);       //看这个  是多重锁
             if (val == expected) {
                 break;
             }

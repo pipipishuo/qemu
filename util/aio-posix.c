@@ -222,7 +222,7 @@ static bool poll_set_started(AioContext *ctx, AioHandlerList *ready_list,
 
     ctx->poll_started = started;
 
-    qemu_lockcnt_inc(&ctx->list_lock);
+    qemu_lockcnt_inc(&ctx->list_lock);//上锁语句  还是个多重锁
     QLIST_FOREACH(node, &ctx->poll_aio_handlers, node_poll) {
         IOHandler *fn;
 
@@ -491,7 +491,7 @@ static bool remove_idle_poll_handlers(AioContext *ctx,
  *
  * Returns: true if progress was made, false otherwise
  */
-static bool run_poll_handlers(AioContext *ctx, AioHandlerList *ready_list,
+static bool run_poll_handlers(AioContext *ctx, AioHandlerList *ready_list,          //就是查询一段时间  查啥啊  那就是回调自己的事了  io_poll就是条件
                               int64_t max_ns, int64_t *timeout)
 {
     bool progress;
@@ -515,7 +515,7 @@ static bool run_poll_handlers(AioContext *ctx, AioHandlerList *ready_list,
     do {
         progress = run_poll_handlers_once(ctx, ready_list,
                                           start_time, timeout);
-        elapsed_time = qemu_clock_get_ns(QEMU_CLOCK_REALTIME) - start_time;
+        elapsed_time = qemu_clock_get_ns(QEMU_CLOCK_REALTIME) - start_time; //查询一段时间
         max_ns = qemu_soonest_timeout(*timeout, max_ns);
         assert(!(max_ns && progress));
 
@@ -664,20 +664,20 @@ bool aio_poll(AioContext *ctx, bool blocking)
      * an aio_poll concurrent with a GSource prepare/check/dispatch callback).
      * We rely on this below to avoid slow locked accesses to ctx->notify_me.
      *
-     * aio_poll() may only be called in the AioContext's thread. iohandler_ctx
+     * aio_poll() may only be called in the AioContext's thread.(说的很清楚只能运行在AioContext的线程上  这意思是有专门的AioContext线程了？) iohandler_ctx
      * is special in that it runs in the main thread, but that thread's context
      * is qemu_aio_context.
      */
     assert(in_aio_context_home_thread(ctx == iohandler_get_aio_context() ?
-                                      qemu_get_aio_context() : ctx));
+                                      qemu_get_aio_context() : ctx));           
 
-    qemu_lockcnt_inc(&ctx->list_lock);
+    qemu_lockcnt_inc(&ctx->list_lock);                  //不是获取一个锁 是往上涨数 qemu_lockcnt_lock这才是获取锁
 
     if (ctx->poll_max_ns) {
-        start = qemu_clock_get_ns(QEMU_CLOCK_REALTIME);
+        start = qemu_clock_get_ns(QEMU_CLOCK_REALTIME);     //当前时间
     }
 
-    timeout = blocking ? aio_compute_timeout(ctx) : 0;
+    timeout = blocking ? aio_compute_timeout(ctx) : 0;          //计算某个时间  时间 并发  可能有些关联
     if (ctx->poll_max_ns != 0) {
         progress = try_poll_mode(ctx, &ready_list, &timeout);
     }

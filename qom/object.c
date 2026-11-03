@@ -226,7 +226,7 @@ static TypeImpl *type_get_or_load_by_name(const char *name, Error **errp)
 static TypeImpl *type_get_parent(TypeImpl *type)
 {
     if (!type->parent_type && type->parent) {
-        type->parent_type = type_get_by_name_noload(type->parent);
+        type->parent_type = type_get_by_name_noload(type->parent);          //各种lazy加载
         if (!type->parent_type) {
             fprintf(stderr, "Type '%s' is missing its parent '%s'\n",
                     type->name, type->parent);
@@ -1358,7 +1358,7 @@ object_property_try_add(Object *obj, const char *name, const char *type,
             char *full_name = g_strdup_printf("%s[%d]", name_no_array, i);
 
             ret = object_property_try_add(obj, full_name, type, get, set,
-                                          release, opaque, NULL);
+                                          release, opaque, NULL);       //小伙子递归用的挺溜啊   哦哦哦这个是给pcspk[*] 用的  变成pcspk[0]，pcspk[1]，pcspk[2]..... 起到通配符的作用
             g_free(full_name);
             if (ret) {
                 break;
@@ -1489,7 +1489,7 @@ ObjectProperty *object_class_property_find(ObjectClass *klass, const char *name)
     ObjectClass *parent_klass;
 
     parent_klass = object_class_get_parent(klass);
-    if (parent_klass) {
+    if (parent_klass) {     //先从最上的祖父查起
         ObjectProperty *prop =
             object_class_property_find(parent_klass, name);
         if (prop) {

@@ -2786,7 +2786,8 @@ static int32_t virtio_net_flush_tx(VirtIONetQueue *q)
         struct iovec sg[VIRTQUEUE_MAX_SIZE], sg2[VIRTQUEUE_MAX_SIZE + 1], *out_sg;
         struct virtio_net_hdr vhdr;
 
-        elem = virtqueue_pop(q->tx_vq, sizeof(VirtQueueElement));
+        
+        elem = virtqueue_pop(q->tx_vq, sizeof(VirtQueueElement));           //基本流程是先pop出来处理然后再push
         if (!elem) {
             break;
         }

@@ -136,7 +136,7 @@ struct ObjectClass
 
     ObjectUnparent *unparent;
 
-    GHashTable *properties;
+    GHashTable *properties;     //放各种属性值用的
 };
 
 /**
