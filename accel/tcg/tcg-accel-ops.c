@@ -97,7 +97,7 @@ static void tcg_cpu_reset_hold(CPUState *cpu)
 /* mask must never be zero, except for A20 change call */
 void tcg_handle_interrupt(CPUState *cpu, int mask)
 {
-    cpu_set_interrupt(cpu, mask);
+    cpu_set_interrupt(cpu, mask);       //简单朴实无华的设置
 
     /*
      * If called from iothread context, wake the target cpu in

@@ -106,9 +106,9 @@ static MemoryRegion io_mem_unassigned;
 typedef struct PhysPageEntry PhysPageEntry;
 
 struct PhysPageEntry {
-    /* How many bits skip to next level (in units of L2_SIZE). 0 for a leaf. */
+    /* How many bits skip to next level (in units of L2_SIZE). 0 for a leaf. */ //树结构
     uint32_t skip : 6;
-     /* index into phys_sections (!skip) or phys_map_nodes (skip) */
+     /* index into phys_sections (!skip) or phys_map_nodes (skip) */            //父节点表示树索引  叶节点表示MemoryRegionSection的索引 
     uint32_t ptr : 26;
 };
 
@@ -319,7 +319,7 @@ static inline bool section_covers_addr(const MemoryRegionSection *section,
 static MemoryRegionSection *phys_page_find(AddressSpaceDispatch *d, hwaddr addr)
 {
     PhysPageEntry lp = d->phys_map, *p;
-    Node *nodes = d->map.nodes;
+    Node *nodes = d->map.nodes;     //说的很明确了  是nodes  是多个node 也就是多层数组
     MemoryRegionSection *sections = d->map.sections;
     hwaddr index = addr >> TARGET_PAGE_BITS;
     int i;
@@ -328,7 +328,7 @@ static MemoryRegionSection *phys_page_find(AddressSpaceDispatch *d, hwaddr addr)
         if (lp.ptr == PHYS_MAP_NODE_NIL) {
             return &sections[PHYS_SECTION_UNASSIGNED];
         }
-        p = nodes[lp.ptr];
+        p = nodes[lp.ptr];  //这个转换别看错了
         lp = p[(index >> (i * P_L2_BITS)) & (P_L2_SIZE - 1)];
     }
 
@@ -503,7 +503,7 @@ static MemoryRegionSection flatview_do_translate(FlatView *fv,
     hwaddr plen = (hwaddr)(-1);
 
     if (!plen_out) {
-        plen_out = &plen;
+        plen_out = &plen;   //取最大值
     }
 
     section = address_space_translate_internal(

@@ -190,7 +190,7 @@ static void *mmap_activate(void *ptr, size_t size, int fd,
     const bool sync = qemu_map_flags & QEMU_MAP_SYNC;
     const int prot = PROT_READ | (readonly ? 0 : PROT_WRITE);
     int map_sync_flags = 0;
-    int flags = MAP_FIXED;
+    int flags = MAP_FIXED;//激活的正确方法
     void *activated_ptr;
 
     if (noreserve && !map_noreserve_effective(fd, qemu_map_flags)) {

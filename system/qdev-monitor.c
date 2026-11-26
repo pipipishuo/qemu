@@ -488,7 +488,7 @@ static BusState *qbus_find_recursive(BusState *bus, const char *name,
 
     pick = match ? bus : NULL;
 
-    QTAILQ_FOREACH(kid, &bus->children, sibling) {
+    QTAILQ_FOREACH(kid, &bus->children, sibling) {      ////非常好的设备总线关系 设备可以有总线 总线可以有设备
         DeviceState *dev = kid->child;
         QLIST_FOREACH(child, &dev->child_bus, sibling) {
             ret = qbus_find_recursive(child, name, bus_typename);

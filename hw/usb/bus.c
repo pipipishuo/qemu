@@ -395,7 +395,7 @@ void usb_unregister_port(USBBus *bus, USBPort *port)
 
 void usb_claim_port(USBDevice *dev, Error **errp)
 {
-    USBBus *bus = usb_bus_from_device(dev);
+    USBBus *bus = usb_bus_from_device(dev);     //
     USBPort *port;
     USBDevice *hub;
 
@@ -636,7 +636,7 @@ HumanReadableText *qmp_x_query_usb(Error **errp)
 /* handle legacy -usbdevice cmd line option */
 USBDevice *usbdevice_create(const char *driver)
 {
-    USBBus *bus = QTAILQ_FIRST(&busses);
+    USBBus *bus = QTAILQ_FIRST(&bussses);
     LegacyUSBFactory *f = NULL;
     Error *err = NULL;
     GSList *i;

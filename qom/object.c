@@ -339,11 +339,11 @@ static void type_initialize(TypeImpl *ti)               //初始化  值得研�
 {
     TypeImpl *parent;
 
-    if (ti->class) {
+    if (ti->class) {        //很关键的判断  这里就能看出class是全局共享的  懒惰加载的
         return;
     }
 
-    ti->class_size = type_class_get_size(ti);
+    ti->class_size = type_class_get_size(ti);       //为什么这么写  看这个adb_bus_type_info变量他就和父类型是用一个结构体  注意  是用一个类型  不是用一个数据
     ti->instance_size = type_object_get_size(ti);
     ti->instance_align = type_object_get_align(ti);
     /* Any type with zero instance_size is implicitly abstract.
@@ -364,7 +364,7 @@ static void type_initialize(TypeImpl *ti)               //初始化  值得研�
 
     parent = type_get_parent(ti);
     if (parent) {
-        type_initialize(parent);
+        type_initialize(parent);            //这里能看出来层级是通过TypeImpl体现的
         GSList *e;
         int i;
 
