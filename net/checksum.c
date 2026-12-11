@@ -134,7 +134,7 @@ void net_checksum_calculate(void *data, int length, int csum_flag)
             return;
         }
 
-        tcp_header *tcp = (tcp_header *)(ip + 1);
+        tcp_header *tcp = (tcp_header *)(ip + 1);           //哦哦对  ip_header在前面tcp_header   一层包一层
 
         if (ip_len < sizeof(tcp_header)) {
             return;

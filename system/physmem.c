@@ -372,7 +372,7 @@ address_space_translate_internal(AddressSpaceDispatch *d, hwaddr addr, hwaddr *x
     /* Compute offset within MemoryRegionSection */
     addr -= section->offset_within_address_space;
 
-    /* Compute offset within MemoryRegion */
+    /* Compute offset within MemoryRegion */        //写的很清楚
     *xlat = addr + section->offset_within_region;
 
     mr = section->mr;
@@ -3748,7 +3748,7 @@ flatview_extend_translation(FlatView *fv, hwaddr addr,
     }
 }
 
-/* Map a physical memory region into a host virtual address.
+/* Map a physical memory region into a host virtual address.        //注意！！！说的是虚拟机的物理地址  gpa！！！
  * May map a subset of the requested range, given by and returned in *plen.
  * May return NULL if resources needed to perform the mapping are exhausted.
  * Use only for reads OR writes - not for read-modify-write operations.

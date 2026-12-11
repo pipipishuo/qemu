@@ -4014,7 +4014,7 @@ static void virtio_net_device_realize(DeviceState *dev, Error **errp)
     }
 
     if (n->net_conf.duplex_str) {
-        if (strncmp(n->net_conf.duplex_str, "half", 5) == 0) {
+        if (strncmp(n->net_conf.duplex_str, "half", 5) == 0) {      //果然  这是网络的知识 看来有空得补一补了
             n->net_conf.duplex = DUPLEX_HALF;
         } else if (strncmp(n->net_conf.duplex_str, "full", 5) == 0) {
             n->net_conf.duplex = DUPLEX_FULL;

@@ -595,7 +595,7 @@ struct MemoryRegion {
     hwaddr alias_offset;
     int32_t priority;
     QTAILQ_HEAD(, MemoryRegion) subregions;
-    QTAILQ_ENTRY(MemoryRegion) subregions_link;
+    QTAILQ_ENTRY(MemoryRegion) subregions_link;     //与别人相连的
     QTAILQ_HEAD(, CoalescedMemoryRange) coalesced;
     const char *name;
     unsigned ioeventfd_nb;

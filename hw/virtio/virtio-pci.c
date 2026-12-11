@@ -381,7 +381,7 @@ static int virtio_pci_ioeventfd_assign(DeviceState *d, EventNotifier *notifier,
     MemoryRegion *modern_notify_mr = &proxy->notify_pio.mr;
     MemoryRegion *legacy_mr = &proxy->bar;
     hwaddr modern_addr = virtio_pci_queue_mem_mult(proxy) *
-                         virtio_get_queue_index(vq);
+                         virtio_get_queue_index(vq);                //对 时刻别忘设备是虚拟的  是qemu+kvm共同的作用就像这个地址  肯定qemu是知道的  因为就是他弄得  至于guest怎么知道  那应该是读pci时kvm模拟读取时管qemu要的
     hwaddr legacy_addr = VIRTIO_PCI_QUEUE_NOTIFY;
 
     if (assign) {

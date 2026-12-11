@@ -60,7 +60,7 @@ enum {
     BH_IDLE      = (1 << 4),
 };
 
-struct QEMUBH {             //看样子是传数据的基本单位
+struct QEMUBH {             //看样子是传数据的基本单位  但不包括真正的数据地址
     AioContext *ctx;
     const char *name;
     QEMUBHFunc *cb;

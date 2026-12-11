@@ -136,7 +136,7 @@ struct ObjectClass
 
     ObjectUnparent *unparent;
 
-    GHashTable *properties;     //放各种属性值用的
+    GHashTable *properties;     //放各种属性值用的      全局的
 };
 
 /**
@@ -156,7 +156,7 @@ struct Object
     /* private: */
     ObjectClass *class;
     ObjectFree *free;
-    GHashTable *properties;
+    GHashTable *properties;//放各种属性值用的      自己的
     uint32_t ref;
     Object *parent;
 };

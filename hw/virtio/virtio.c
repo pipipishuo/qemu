@@ -1283,7 +1283,7 @@ static int virtqueue_split_read_next_desc(VirtIODevice *vdev, VRingDesc *desc,
         return VIRTQUEUE_READ_DESC_ERROR;
     }
 
-    vring_split_desc_read(vdev, desc, desc_cache, desc->next);
+    vring_split_desc_read(vdev, desc, desc_cache, desc->next);      //这里对应的linux的desc[i].next = cpu_to_virtio16(vdev, next);
     return VIRTQUEUE_READ_DESC_MORE;
 }
 
@@ -1623,7 +1623,7 @@ static bool virtqueue_map_desc(VirtIODevice *vdev, unsigned int *p_num_sg,
                                               is_write ?
                                               DMA_DIRECTION_FROM_DEVICE :
                                               DMA_DIRECTION_TO_DEVICE,
-                                              MEMTXATTRS_UNSPECIFIED);
+                                              MEMTXATTRS_UNSPECIFIED);                  //艹  这里看的老子心旷神怡
         if (!iov[num_sg].iov_base) {
             virtio_error(vdev, "virtio: bogus descriptor or out of resources");
             goto out;

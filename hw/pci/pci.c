@@ -1840,7 +1840,7 @@ void pci_default_write_config(PCIDevice *d, uint32_t addr, uint32_t val_in, int 
 
     new_pm_state = pci_pm_update(d, addr, l, old_pm_state);
 
-    if (ranges_overlap(addr, l, PCI_BASE_ADDRESS_0, 24) ||
+    if (ranges_overlap(addr, l, PCI_BASE_ADDRESS_0, 24) ||          //关键判断  如果更新了bar应该怎么办
         ranges_overlap(addr, l, PCI_ROM_ADDRESS, 4) ||
         ranges_overlap(addr, l, PCI_ROM_ADDRESS1, 4) ||
         range_covers_byte(addr, l, PCI_COMMAND) ||
@@ -2706,7 +2706,7 @@ int pci_add_capability(PCIDevice *pdev, uint8_t cap_id,
         }
     }
 
-    config = pdev->config + offset;
+    config = pdev->config + offset;                                 //注意这都是在那公共头之中的所以一个uint8足够
     config[PCI_CAP_LIST_ID] = cap_id;
     config[PCI_CAP_LIST_NEXT] = pdev->config[PCI_CAPABILITY_LIST];
     pdev->config[PCI_CAPABILITY_LIST] = offset;
@@ -2921,7 +2921,7 @@ static void pci_device_class_init(ObjectClass *klass, const void *data)
 
     k->realize = pci_qdev_realize;
     k->unrealize = pci_qdev_unrealize;
-    k->bus_type = TYPE_PCI_BUS;
+    k->bus_type = TYPE_PCI_BUS;     //对哦bus_type是在pci设备初始化时设置的
     device_class_set_props(k, pci_props);
     object_class_property_set_description(
         klass, "x-max-bounce-buffer-size",

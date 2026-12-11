@@ -60,7 +60,7 @@ static void virtio_net_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
 
     virtio_net_set_netclient_name(&dev->vdev, qdev->id,
                                   object_get_typename(OBJECT(qdev)));
-    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
+    qdev_realize(vdev, BUS(&vpci_dev->bus), errp);              //对应virtio_net_pci_instance_init的virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),TYPE_VIRTIO_NET);
 }
 
 static void virtio_net_pci_class_init(ObjectClass *klass, const void *data)
@@ -86,7 +86,7 @@ static void virtio_net_pci_instance_init(Object *obj)
     VirtIONetPCI *dev = VIRTIO_NET_PCI(obj);
 
     virtio_instance_init_common(obj, &dev->vdev, sizeof(dev->vdev),
-                                TYPE_VIRTIO_NET);
+                                TYPE_VIRTIO_NET); //哦哦对 &dev->vdev  初始化vdev就很对了  而且vdev就是在这函数里面初始化的
     object_property_add_alias(obj, "bootindex", OBJECT(&dev->vdev),
                               "bootindex");
 }

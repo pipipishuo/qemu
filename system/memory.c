@@ -591,7 +591,7 @@ static AddressSpace *memory_region_to_address_space(MemoryRegion *mr)
 }
 
 /* Render a memory region into the global view.  Ranges in @view obscure
- * ranges in @mr.
+ * ranges in @mr.           //哦yes！看起来是这里
  */
 static void render_memory_region(FlatView *view,
                                  MemoryRegion *mr,
@@ -613,7 +613,7 @@ static void render_memory_region(FlatView *view,
         return;
     }
 
-    int128_addto(&base, int128_make64(mr->addr));
+    int128_addto(&base, int128_make64(mr->addr));               //一直会被加的
     readonly |= mr->readonly;
     nonvolatile |= mr->nonvolatile;
     unmergeable |= mr->unmergeable;
@@ -703,8 +703,8 @@ void flatview_for_each_range(FlatView *fv, flatview_cb cb , void *opaque)
 static MemoryRegion *memory_region_get_flatview_root(MemoryRegion *mr)
 {
     while (mr->enabled) {
-        if (mr->alias) {
-            if (!mr->alias_offset && int128_ge(mr->size, mr->alias->size)) {
+        if (mr->alias) {        
+            if (!mr->alias_offset && int128_ge(mr->size, mr->alias->size)) {        
                 /* The alias is included in its entirety.  Use it as
                  * the "real" root, so that we can share more FlatViews.
                  */
@@ -755,7 +755,7 @@ static FlatView *generate_memory_topology(MemoryRegion *mr)
     if (mr) {
         render_memory_region(view, mr, int128_zero(),
                              addrrange_make(int128_zero(), int128_2_64()),
-                             false, false, false);
+                             false, false, false);          //捋顺自己那里的view视图这也能说的通了
     }
     flatview_simplify(view);
 
@@ -973,7 +973,7 @@ flat_range_coalesced_io_notify_listener_add_del(FlatRange *fr,
 static void address_space_update_topology_pass(AddressSpace *as,
                                                const FlatView *old_view,
                                                const FlatView *new_view,
-                                               bool adding)
+                                               bool adding)             //看起来像是合并
 {
     unsigned iold, inew;
     FlatRange *frold, *frnew;
@@ -1070,7 +1070,7 @@ static void flatviews_reset(void)
     flatviews_init();
 
     /* Render unique FVs */
-    QTAILQ_FOREACH(as, &address_spaces, address_spaces_link) {
+    QTAILQ_FOREACH(as, &address_spaces, address_spaces_link) {              //莫非每次都一起改？
         MemoryRegion *physmr = memory_region_get_flatview_root(as->root);
 
         if (g_hash_table_lookup(flat_views, physmr)) {
@@ -1105,7 +1105,7 @@ static void address_space_set_flatview(AddressSpace *as)
         if (!old_view2) {
             old_view2 = &tmpview;
         }
-        address_space_update_topology_pass(as, old_view2, new_view, false);
+        address_space_update_topology_pass(as, old_view2, new_view, false); //先删 再加
         address_space_update_topology_pass(as, old_view2, new_view, true);
     }
 
@@ -1137,7 +1137,7 @@ static void address_space_update_topology(AddressSpace *as)
     address_space_set_flatview(as);
 }
 
-void memory_region_transaction_begin(void)
+void memory_region_transaction_begin(void)              //一个域的作用
 {
     qemu_flush_coalesced_mmio_buffer();
     ++memory_region_transaction_depth;
@@ -1151,13 +1151,13 @@ void memory_region_transaction_commit(void)
     assert(bql_locked());
 
     --memory_region_transaction_depth;
-    if (!memory_region_transaction_depth) {
-        if (memory_region_update_pending) {
+    if (!memory_region_transaction_depth) {         //不错  是个好办法 彻底退出才会开始处理
+        if (memory_region_update_pending) {         //但这个值只能保证最后的状态了
             flatviews_reset();
 
             MEMORY_LISTENER_CALL_GLOBAL(begin, Forward);
 
-            QTAILQ_FOREACH(as, &address_spaces, address_spaces_link) {
+            QTAILQ_FOREACH(as, &address_spaces, address_spaces_link) {          //感觉没memoryregion的事情
                 address_space_set_flatview(as);
                 address_space_update_ioeventfds(as);
             }
@@ -2490,7 +2490,7 @@ void memory_region_del_eventfd(MemoryRegion *mr,
     memory_region_transaction_commit();
 }
 
-static void memory_region_update_container_subregions(MemoryRegion *subregion)
+static void memory_region_update_container_subregions(MemoryRegion *subregion)//按优先级插入subregion
 {
     MemoryRegion *mr = subregion->container;
     MemoryRegion *other;
@@ -2509,7 +2509,7 @@ static void memory_region_update_container_subregions(MemoryRegion *subregion)
     }
     QTAILQ_INSERT_TAIL(&mr->subregions, subregion, subregions_link);
 done:
-    memory_region_update_pending |= mr->enabled && subregion->enabled;
+    memory_region_update_pending |= mr->enabled && subregion->enabled;      //目前，没看出来二者有什么联动  没看出address_spaces什么的也被更新
     memory_region_transaction_commit();
 }
 
@@ -2524,7 +2524,7 @@ static void memory_region_add_subregion_common(MemoryRegion *mr,
     for (alias = subregion->alias; alias; alias = alias->alias) {
         alias->mapped_via_alias++;
     }
-    subregion->addr = offset;
+    subregion->addr = offset;       //由此可见addr保存的是偏移了？
     memory_region_update_container_subregions(subregion);
 }
 

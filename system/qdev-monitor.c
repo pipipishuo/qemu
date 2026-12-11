@@ -680,7 +680,7 @@ DeviceState *qdev_device_add_from_qdict(const QDict *opts,
     }
 
     /* find bus */
-    path = qdict_get_try_str(opts, "bus");
+    path = qdict_get_try_str(opts, "bus");      //这么看是 先是用户指定的  没有在找自己的
     if (path != NULL) {
         bus = qbus_find(path, errp);
         if (!bus) {

@@ -279,10 +279,10 @@ bool virtio_bus_ioeventfd_enabled(VirtioBusState *bus)
  * The caller must set or clear the handlers for the EventNotifier.
  */
 int virtio_bus_set_host_notifier(VirtioBusState *bus, int n, bool assign)
-{
-    VirtIODevice *vdev = virtio_bus_get_device(bus);
+{//说白了这前四句说的就是一个设备的两端（前端后端）  只不过放的地方不一样层级不一样
+    VirtIODevice *vdev = virtio_bus_get_device(bus);        //对应了virtio_net_pci_realize的qdev_realize(vdev, BUS(&vpci_dev->bus), errp);
     VirtioBusClass *k = VIRTIO_BUS_GET_CLASS(bus);
-    DeviceState *proxy = DEVICE(BUS(bus)->parent);
+    DeviceState *proxy = DEVICE(BUS(bus)->parent);          //这个对应了virtio_pci_realize函数的virtio_pci_bus_new(&proxy->bus, sizeof(proxy->bus), proxy);这一行
     VirtQueue *vq = virtio_get_queue(vdev, n);
     EventNotifier *notifier = virtio_queue_get_host_notifier(vq);
     int r = 0;
@@ -292,7 +292,7 @@ int virtio_bus_set_host_notifier(VirtioBusState *bus, int n, bool assign)
     }
 
     if (assign) {
-        r = event_notifier_init(notifier, 1);
+        r = event_notifier_init(notifier, 1);               //这就很合理了哈哈  先分配eventfd然后再弄
         if (r < 0) {
             error_report("%s: unable to init event notifier: %s (%d)",
                          __func__, strerror(-r), r);
